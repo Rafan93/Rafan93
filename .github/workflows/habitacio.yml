@@ -1,0 +1,29 @@
+name: Habitació
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  dibuixa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow tzdata
+      - run: python habitacio.py --surt /tmp/habitacio.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # La imatge viu en una branca a part, sempre amb un sol commit
+      - run: |
+          git checkout --orphan imatge
+          git rm -rfq .
+          cp /tmp/habitacio.svg .
+          git add habitacio.svg
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Habitació"
+          git push -f origin imatge
